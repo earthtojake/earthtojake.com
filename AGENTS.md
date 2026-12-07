@@ -7,6 +7,8 @@ See [CLAUDE.md](./CLAUDE.md) for full project context, tech stack, and structure
 - **Build:** `npm run build` (Next.js production build)
 - **Typecheck:** `npm run typecheck` (knip + tsc — run before pushing)
 - **Dev:** `npm run dev` (Next.js dev server with Turbopack)
+- **Preview:** `npm run preview` (static export served locally by `wrangler dev`)
+- **Deploy:** `npm run deploy` (static export + `wrangler deploy` to Cloudflare)
 
 ## Routing
 
@@ -15,10 +17,13 @@ This project uses the **Next.js App Router** (`src/app/`). Routes:
 | Route | File | Description |
 |-------|------|-------------|
 | `/` | `src/app/page.tsx` | Home — interactive whiteboard portfolio |
-| `/notes` | `src/app/notes/page.tsx` | Simple text page |
-| `/fun-facts` | `src/app/fun-facts/page.tsx` | Fun facts list |
+| `/projects` | `src/app/projects/page.tsx` | Projects list |
+| `/photos` | `src/app/photos/page.tsx` | Photo gallery |
+| `/funfacts` | `src/app/funfacts/page.tsx` | Fun facts list |
 
-To add a new route, create `src/app/<route>/page.tsx`.
+To add a new route, create `src/app/<route>/page.tsx`. Every route must be statically renderable
+(`output: "export"`): no server-only features such as `searchParams` props, `redirect()`, API routes,
+`cookies()` or `headers()`. Read query strings client-side; put redirects in `worker/index.js`.
 
 ## Key Gotchas
 
@@ -28,4 +33,5 @@ To add a new route, create `src/app/<route>/page.tsx`.
 - **Tailwind via PostCSS** — configured in `postcss.config.mjs` using `@tailwindcss/postcss`, not a Vite plugin.
 - **All text is lowercase** — global `text-transform: lowercase` in CSS. Don't use uppercase.
 - **Drawing JSON presets are generated** — don't hand-edit files in `src/components/drawings/`.
-- **Deployment** — Vercel, configured via `vercel.json`.
+- **Deployment** — Cloudflare Workers with static assets, configured via `wrangler.jsonc`. `npm run deploy` builds the static export (`out/`) and runs `wrangler deploy`, which reads `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the environment. `worker/index.js` redirects `earthtojake.com` to `https://www.earthtojake.com` and handles `/random`; everything else is served from `out/`.
+- **Analytics** — Cloudflare Web Analytics, enabled on the zone (automatic setup), so there is no analytics code in the app.

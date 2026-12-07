@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "earthtojake-com",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "out",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    // Run the worker on every request so the apex -> www redirect also
+    // covers paths that match a static file.
+    "run_worker_first": true
+  },
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "www.earthtojake.com", "custom_domain": true },
+    { "pattern": "earthtojake.com", "custom_domain": true }
+  ],
+  "observability": { "enabled": true }
+}
