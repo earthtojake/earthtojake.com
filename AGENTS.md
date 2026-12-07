@@ -8,7 +8,7 @@ See [CLAUDE.md](./CLAUDE.md) for full project context, tech stack, and structure
 - **Typecheck:** `npm run typecheck` (knip + tsc — run before pushing)
 - **Dev:** `npm run dev` (Next.js dev server with Turbopack)
 - **Preview:** `npm run preview` (static export served locally by `wrangler dev`)
-- **Deploy:** `npm run deploy` (static export + `wrangler deploy` to Cloudflare)
+- **Deploy:** automatic on every push to `main` (Cloudflare Workers Builds; pull requests get a Preview). By hand: `npm run deploy` (static export + `wrangler deploy`)
 
 ## Routing
 
