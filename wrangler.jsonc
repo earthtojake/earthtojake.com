@@ -13,10 +13,11 @@
     "run_worker_first": true
   },
   "workers_dev": false,
-  "preview_urls": false,
+  "preview_urls": true,
   "routes": [
     { "pattern": "www.earthtojake.com", "custom_domain": true },
     { "pattern": "earthtojake.com", "custom_domain": true }
   ],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  "previews": {}
 }
