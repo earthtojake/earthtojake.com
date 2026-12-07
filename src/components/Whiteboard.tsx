@@ -1,4 +1,3 @@
-import { track } from "@vercel/analytics";
 import { getStroke } from "perfect-freehand";
 import type { StrokeOptions } from "perfect-freehand";
 import {
@@ -766,7 +765,6 @@ export function Whiteboard({
   const activeStrokeFillOpacityRef = useRef(drawingFillOpacity);
   const isDrawingRef = useRef(false);
   const activePointerIdRef = useRef<number | null>(null);
-  const hasTrackedDrawRef = useRef(false);
   const hasPlayedPresetIntroRef = useRef<Record<string, boolean>>({});
   const instantRevealRef = useRef(instantReveal);
   const skipRevealDelayRef = useRef(skipRevealDelay);
@@ -952,10 +950,6 @@ export function Whiteboard({
       activeTool === "eraser"
         ? defaultEraserFillOpacity
         : activeStrokeFillOpacityRef.current;
-    if (!hasTrackedDrawRef.current) {
-      hasTrackedDrawRef.current = true;
-      track("whiteboard_draw");
-    }
 
     setCompletedPaths((previous) => [
       ...previous,

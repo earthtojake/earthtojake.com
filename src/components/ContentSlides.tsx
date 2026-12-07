@@ -1,4 +1,3 @@
-import { track } from "@vercel/analytics";
 import {
   useEffect,
   useMemo,
@@ -903,12 +902,6 @@ function ContentSlideViewport({
     setSkipRevealDelay(true);
     setIsRevealInProgress(false);
   }, [skipRevealOnMount]);
-
-  useEffect(() => {
-    if (revealed && !skipRevealOnMount) {
-      track("slide_view", { slide: entry.anchorId });
-    }
-  }, [revealed, entry.anchorId, skipRevealOnMount]);
 
   useEffect(() => {
     if (!revealed || skipRevealDelay) {

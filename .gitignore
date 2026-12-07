@@ -25,3 +25,7 @@ pnpm-debug.log*
 .vscode/
 
 public/local
+
+# Static export and wrangler state
+out/
+.wrangler/

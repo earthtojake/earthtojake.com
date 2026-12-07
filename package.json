@@ -7,6 +7,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "preview": "next build && wrangler dev",
+    "deploy": "next build && wrangler deploy",
     "deadcode": "knip --files --no-config-hints",
     "typecheck": "npm run deadcode && tsc -b --pretty false",
     "prepare": "husky"
@@ -14,7 +16,6 @@
   "dependencies": {
     "@chenglou/pretext": "^0.0.7",
     "@tailwindcss/postcss": "^4.2.1",
-    "@vercel/analytics": "^1.6.1",
     "lucide-react": "^0.575.0",
     "next": "^16.1.6",
     "perfect-freehand": "^1.2.3",
@@ -31,7 +32,8 @@
     "husky": "^9.1.7",
     "knip": "^5.85.0",
     "tailwindcss": "^4.2.1",
-    "typescript": "^5.7.2"
+    "typescript": "^5.7.2",
+    "wrangler": "^4.171.0"
   },
   "overrides": {
     "cheerio": "^1.2.0",

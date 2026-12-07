@@ -1,4 +1,3 @@
-import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { ClientShell } from "./ClientShell";
@@ -31,7 +30,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
       </head>
       <body>
-        <Analytics />
         <ClientShell>{children}</ClientShell>
       </body>
     </html>

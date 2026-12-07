@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-Personal portfolio website (earthtojake.com) — a Next.js app with interactive whiteboard animations, scroll-based reveal effects, and a hand-drawn visual style. Deployed on Vercel.
+Personal portfolio website (earthtojake.com) — a Next.js app with interactive whiteboard animations, scroll-based reveal effects, and a hand-drawn visual style. Built as a static export and served by a Cloudflare Worker.
 
 ## Tech Stack
 
@@ -17,6 +17,8 @@ Personal portfolio website (earthtojake.com) — a Next.js app with interactive 
 npm run dev          # Start Next.js dev server (Turbopack)
 npm run build        # Next.js production build
 npm run start        # Serve production build
+npm run preview      # Build the static export and serve it with `wrangler dev`
+npm run deploy       # Build the static export and deploy it to Cloudflare (`wrangler deploy`)
 npm run typecheck    # Dead code detection (knip) + TypeScript check
 npm run deadcode     # Knip dead code detection only
 ```
@@ -38,8 +40,9 @@ src/
 │   ├── layout.tsx            # Root layout (metadata, fonts, global CSS)
 │   ├── ClientShell.tsx       # Client component: viewport lock + title wave animation
 │   ├── page.tsx              # / route (home)
-│   ├── notes/page.tsx        # /notes route
-│   └── fun-facts/page.tsx    # /fun-facts route
+│   ├── projects/page.tsx     # /projects route
+│   ├── photos/page.tsx       # /photos route
+│   └── funfacts/page.tsx     # /funfacts route
 ├── views/
 │   ├── HomePage.tsx          # Main landing page component
 │   └── NotesPage.tsx         # Secondary page component
@@ -68,6 +71,15 @@ src/
     ├── notationTypes.ts      # Notation type definitions
     └── types.ts              # Shared types for reveal system
 ```
+
+## Deployment
+
+- **Static export** — `next.config.js` sets `output: "export"`; `next build` writes plain files to `out/`. Pages must not use server-only features (`searchParams` props, `redirect()`, API routes, `cookies()`, `headers()`).
+- **Cloudflare Worker** — `wrangler.jsonc` deploys the Worker `earthtojake-com` with `out/` as static assets, on the custom domains `www.earthtojake.com` and `earthtojake.com`. `worker/index.js` runs first on every request: apex → 301 to `https://www.earthtojake.com` (path kept), `/random` → `/funfacts`, then serves assets. Unknown paths get `out/404.html`.
+- **Credentials** — `wrangler` reads `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the environment; never commit them.
+- **Caching** — `public/_headers` marks hashed `/_next/static/*` files immutable.
+- **`vercel.json`** — kept only so the Vercel build, a required status check on pull requests, still passes. Production is not served from Vercel.
+- **Analytics** — Cloudflare Web Analytics, set up on the zone (automatic setup); no analytics code in the app.
 
 ## Key Conventions
 
