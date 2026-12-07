@@ -34,5 +34,4 @@ To add a new route, create `src/app/<route>/page.tsx`. Every route must be stati
 - **All text is lowercase** — global `text-transform: lowercase` in CSS. Don't use uppercase.
 - **Drawing JSON presets are generated** — don't hand-edit files in `src/components/drawings/`.
 - **Deployment** — Cloudflare Workers with static assets, configured via `wrangler.jsonc`. `npm run deploy` builds the static export (`out/`) and runs `wrangler deploy`, which reads `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the environment. `worker/index.js` redirects `earthtojake.com` to `https://www.earthtojake.com` and handles `/random`; everything else is served from `out/`.
-- **`vercel.json`** — kept only so the Vercel build, a required status check on pull requests, still passes. Production is not served from Vercel.
 - **Analytics** — Cloudflare Web Analytics, enabled on the zone (automatic setup), so there is no analytics code in the app.
