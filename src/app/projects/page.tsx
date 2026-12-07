@@ -38,7 +38,7 @@ export default function ProjectsPage() {
       <ul className="list-disc space-y-2 pl-5 text-lg">
         <li>
           <a
-            href="https://cadskills.xyz"
+            href="https://texttocad.dev"
             target="_blank"
             rel="noopener noreferrer"
             className="underline"
@@ -106,7 +106,7 @@ export default function ProjectsPage() {
         </li>
         <li>
           <a
-            href="https://www.implicit.sh"
+            href="https://implicitjs.earthtojake.com"
             target="_blank"
             rel="noopener noreferrer"
             className="underline"
@@ -122,17 +122,17 @@ export default function ProjectsPage() {
         </li>
         <li>
           <a
-            href="https://touchgrass.fm"
+            href="https://touchgrass.earthtojake.com"
             target="_blank"
             rel="noopener noreferrer"
             className="underline"
           >
-            touchgrass.fm
+            touchgrass
           </a>{" "}
           <ProjectIconLink
             icon="github"
             href="https://github.com/earthtojake/touchgrass"
-            label="touchgrass.fm on github"
+            label="touchgrass on github"
           />
         </li>
         <li>
