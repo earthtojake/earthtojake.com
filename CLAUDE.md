@@ -78,6 +78,7 @@ src/
 - **Cloudflare Worker** — `wrangler.jsonc` deploys the Worker `earthtojake-com` with `out/` as static assets, on the custom domains `www.earthtojake.com` and `earthtojake.com`. `worker/index.js` runs first on every request: apex → 301 to `https://www.earthtojake.com` (path kept), `/random` → `/funfacts`, then serves assets. Unknown paths get `out/404.html`.
 - **Credentials** — `wrangler` reads `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the environment; never commit them.
 - **Caching** — `public/_headers` marks hashed `/_next/static/*` files immutable.
+- **`vercel.json`** — kept only so the Vercel build, a required status check on pull requests, still passes. Production is not served from Vercel.
 - **Analytics** — Cloudflare Web Analytics, set up on the zone (automatic setup); no analytics code in the app.
 
 ## Key Conventions
