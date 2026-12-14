@@ -17,11 +17,8 @@ import {
 } from "../components/Whiteboard";
 import { ContentSlides } from "../components/ContentSlides";
 import { HeroSlide } from "../components/HeroSlide";
-import {
-  OPEN_SIGNUP_EVENT,
-  SIGNUP_ANCHOR_ID,
-  SignupForm,
-} from "../components/SignupForm";
+import { SignupDialog } from "../components/SignupDialog";
+import { SIGNUP_ANCHOR_ID, SignupForm } from "../components/SignupForm";
 import {
   getInitialSelectedMarkerId,
   WhiteboardMarkerTray,
@@ -429,8 +426,6 @@ type HomePageProps = {
 
 // Room left between the last slide's photos and the sign-up footer.
 const signupFooterGapPx = 32;
-// How long after the nav link is followed the footer stays the scroll target.
-const signupScrollTargetMs = 2500;
 
 // The sign-up footer follows the last slide, which is a full screen tall; on a
 // phone its photos end well above the slide's bottom. Pull the footer up over
@@ -438,8 +433,8 @@ const signupScrollTargetMs = 2500;
 // then: the footer is no whiteboard).
 //
 // The photos lay out only once their slide is on screen, so the pull changes
-// while someone scrolls there. When the footer is where they're headed (the nav
-// link) or they're already at the bottom, keep it in view as it moves.
+// while someone scrolls there. When they're already at the bottom, keep them
+// there as it moves.
 function useSignupFooter(footerRef: { current: HTMLElement | null }): boolean {
   const [inView, setInView] = useState(false);
 
@@ -452,7 +447,6 @@ function useSignupFooter(footerRef: { current: HTMLElement | null }): boolean {
     const sections = document.querySelectorAll<HTMLElement>("main section[id]");
     const lastSection = sections[sections.length - 1];
     let album: HTMLElement | null = null;
-    let scrollTargetUntil = 0;
     const resizeObserver = new ResizeObserver(() => syncGap());
 
     function syncGap() {
@@ -483,22 +477,15 @@ function useSignupFooter(footerRef: { current: HTMLElement | null }): boolean {
       const root = document.documentElement;
       const atBottom = window.scrollY + window.innerHeight >= root.scrollHeight - 4;
       footer.style.marginTop = marginTop;
-      if (performance.now() < scrollTargetUntil) {
-        footer.scrollIntoView({ behavior: "smooth" });
-      } else if (atBottom) {
+      if (atBottom) {
         window.scrollTo({ top: root.scrollHeight });
       }
     }
-
-    const handleOpen = () => {
-      scrollTargetUntil = performance.now() + signupScrollTargetMs;
-    };
 
     if (lastSection) {
       resizeObserver.observe(lastSection);
     }
     window.addEventListener("resize", syncGap);
-    window.addEventListener(OPEN_SIGNUP_EVENT, handleOpen);
     syncGap();
 
     const intersectionObserver = new IntersectionObserver(([entry]) => {
@@ -510,7 +497,6 @@ function useSignupFooter(footerRef: { current: HTMLElement | null }): boolean {
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       window.removeEventListener("resize", syncGap);
-      window.removeEventListener(OPEN_SIGNUP_EVENT, handleOpen);
     };
   }, [footerRef]);
 
@@ -698,13 +684,7 @@ export function HomePage({
               >
                 projects
               </Link>
-              <a
-                href={`#${SIGNUP_ANCHOR_ID}`}
-                onClick={() => window.dispatchEvent(new Event(OPEN_SIGNUP_EVENT))}
-                className="no-underline transition-colors hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-black focus-visible:outline-offset-2"
-              >
-                newsletter
-              </a>
+              <SignupDialog className="cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-black underline decoration-[var(--color-red-500)] decoration-2 underline-offset-4 transition-colors hover:decoration-black focus-visible:outline-2 focus-visible:outline-black focus-visible:outline-offset-2" />
             </nav>
           </div>
         </ViewportContainer>

@@ -2,21 +2,24 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
-// Where the form sits, stored with each sign-up so the spots can be told apart.
-// "nav" is a sign-up on the home page after following the nav's link to it.
-// Must match the list in worker/subscribe.ts.
+// Where the form sits, stored with each sign-up so the spots can be told apart:
+// the home page's closing block, the other pages' footer, or the dialog the
+// home page's nav opens. Must match the list in worker/subscribe.ts.
 type SignupSource = "home" | "footer" | "nav";
 
 type SignupFormProps = {
-  source: Exclude<SignupSource, "nav">;
-  variant: "section" | "footer";
+  source: SignupSource;
+  variant: "section" | "footer" | "dialog";
+  // The heading's id, for a dialog that names itself after it.
+  headingId?: string;
+  // Take focus once mounted: the field, or the confirmation after a sign-up.
+  focusOnMount?: boolean;
 };
 
-// The home page's sign-up block, the nav link's target.
+// The home page's sign-up block, so /#newsletter lands on it.
 export const SIGNUP_ANCHOR_ID = "newsletter";
-// Sent by the nav link: the home page's form takes focus and counts what
-// follows as a sign-up from the nav.
-export const OPEN_SIGNUP_EVENT = "earthtojake:open-signup";
+// Sent when someone joins, so every form on the page shows it.
+const joinedEvent = "earthtojake:signed-up";
 
 type Status = "idle" | "sending" | "joined" | "error";
 
@@ -42,12 +45,21 @@ function rememberJoined() {
   } catch {
     // Private mode or storage turned off: the form just shows again next time.
   }
+  window.dispatchEvent(new Event(joinedEvent));
 }
 
-export function SignupForm({ source, variant }: SignupFormProps) {
+export function SignupForm({
+  source,
+  variant,
+  headingId,
+  focusOnMount = false,
+}: SignupFormProps) {
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const [fromNav, setFromNav] = useState(false);
+  const joinedRef = useRef<HTMLParagraphElement | null>(null);
+  const didFocusRef = useRef(false);
+  const [checkedJoined, setCheckedJoined] = useState(false);
+  const [justJoined, setJustJoined] = useState(false);
   const [email, setEmail] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const [status, setStatus] = useState<Status>("idle");
@@ -57,24 +69,32 @@ export function SignupForm({ source, variant }: SignupFormProps) {
     if (readJoined()) {
       setStatus("joined");
     }
+    setCheckedJoined(true);
   }, []);
 
   useEffect(() => {
-    if (variant !== "section") {
+    if (!focusOnMount || !checkedJoined || didFocusRef.current) {
       return;
     }
+    didFocusRef.current = true;
+    (status === "joined" ? joinedRef.current : inputRef.current)?.focus();
+  }, [focusOnMount, checkedJoined, status]);
 
-    // The page scrolls to the block on its own (smoothly, for in-page links);
-    // focus without a second jump.
-    const handleOpen = () => {
-      setFromNav(true);
-      inputRef.current?.focus({ preventScroll: true });
-    };
-    window.addEventListener(OPEN_SIGNUP_EVENT, handleOpen);
+  useEffect(() => {
+    const handleJoined = () => setStatus("joined");
+    window.addEventListener(joinedEvent, handleJoined);
     return () => {
-      window.removeEventListener(OPEN_SIGNUP_EVENT, handleOpen);
+      window.removeEventListener(joinedEvent, handleJoined);
     };
-  }, [variant]);
+  }, []);
+
+  // The field that had focus is gone once someone joins; inside a dialog, keep
+  // focus there by moving it to the confirmation.
+  useEffect(() => {
+    if (justJoined && variant === "dialog") {
+      joinedRef.current?.focus();
+    }
+  }, [justJoined, variant]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -90,7 +110,7 @@ export function SignupForm({ source, variant }: SignupFormProps) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           email,
-          source: fromNav ? "nav" : source,
+          source,
           hp: honeypot,
         }),
       });
@@ -102,6 +122,7 @@ export function SignupForm({ source, variant }: SignupFormProps) {
       if (response.ok && result?.ok) {
         rememberJoined();
         setStatus("joined");
+        setJustJoined(true);
         return;
       }
 
@@ -115,23 +136,31 @@ export function SignupForm({ source, variant }: SignupFormProps) {
     }
   };
 
-  const isSection = variant === "section";
-  const headingClassName = isSection
-    ? "m-0 text-balance text-base font-semibold text-black md:text-lg"
-    : "m-0 text-sm font-semibold text-black";
+  const headingClassName = {
+    section: "m-0 text-balance text-base font-semibold text-black md:text-lg",
+    footer: "m-0 text-sm font-semibold text-black",
+    // Leaves room for the dialog's close button.
+    dialog: "m-0 pr-8 text-base font-semibold text-black md:text-lg",
+  }[variant];
+  const rootClassName = {
+    section: "mx-auto flex w-full max-w-md flex-col items-center gap-3 text-center",
+    footer: "flex w-full max-w-md flex-col gap-2",
+    dialog: "flex w-full flex-col gap-3",
+  }[variant];
 
   return (
-    <div
-      className={
-        isSection
-          ? "mx-auto flex w-full max-w-md flex-col items-center gap-3 text-center"
-          : "flex w-full max-w-md flex-col gap-2"
-      }
-    >
-      <h2 className={headingClassName}>get an email when i make something new</h2>
+    <div className={rootClassName}>
+      <h2 id={headingId} className={headingClassName}>
+        get an email when i make something new
+      </h2>
 
       {status === "joined" ? (
-        <p className="m-0 text-sm text-black" role="status">
+        <p
+          ref={joinedRef}
+          tabIndex={-1}
+          className="m-0 text-sm text-black outline-none"
+          role="status"
+        >
           you&apos;re on the list <span aria-hidden="true">✓</span>
         </p>
       ) : (
