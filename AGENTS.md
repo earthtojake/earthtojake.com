@@ -23,7 +23,7 @@ This project uses the **Next.js App Router** (`src/app/`). Routes:
 
 To add a new route, create `src/app/<route>/page.tsx`. Every route must be statically renderable
 (`output: "export"`): no server-only features such as `searchParams` props, `redirect()`, API routes,
-`cookies()` or `headers()`. Read query strings client-side; put redirects in `worker/index.js`.
+`cookies()` or `headers()`. Read query strings client-side; put redirects and server endpoints in `worker/` (`worker/index.ts`).
 
 ## Key Gotchas
 
@@ -33,5 +33,6 @@ To add a new route, create `src/app/<route>/page.tsx`. Every route must be stati
 - **Tailwind via PostCSS** — configured in `postcss.config.mjs` using `@tailwindcss/postcss`, not a Vite plugin.
 - **All text is lowercase** — global `text-transform: lowercase` in CSS. Don't use uppercase.
 - **Drawing JSON presets are generated** — don't hand-edit files in `src/components/drawings/`.
-- **Deployment** — Cloudflare Workers with static assets, configured via `wrangler.jsonc`. `npm run deploy` builds the static export (`out/`) and runs `wrangler deploy`, which reads `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the environment. `worker/index.js` redirects `earthtojake.com` to `https://www.earthtojake.com` and handles `/random`; everything else is served from `out/`.
+- **Deployment** — Cloudflare Workers with static assets, configured via `wrangler.jsonc`. `npm run deploy` builds the static export (`out/`) and runs `wrangler deploy`, which reads `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the environment. `worker/index.ts` redirects `earthtojake.com` to `https://www.earthtojake.com`, handles `/random` and `POST /api/subscribe` (the email sign-up list, `worker/subscribe.ts`); everything else is served from `out/`.
+- **Sign-up list** — `src/components/SignupForm.tsx` posts `{ email, source, hp }` to `/api/subscribe`, which writes to the D1 database `email-list` (binding `SIGNUPS`, schema in `migrations/`). `source` names the spot on the site and must be in the worker's `SOURCES`. The endpoint is write-only; Workers Builds can't apply D1 migrations, so apply a new one by hand (`npx wrangler d1 migrations apply email-list --remote`). Locally: `npx wrangler d1 migrations apply email-list --local`, then `npm run preview`. Previews share the production database, so delete test sign-ups made there.
 - **Analytics** — Cloudflare Web Analytics, enabled on the zone (automatic setup), so there is no analytics code in the app.
