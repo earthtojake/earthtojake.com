@@ -7,7 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "preview": "next build && wrangler dev",
+    "preview": "next build && wrangler dev --local-protocol https",
     "deploy": "next build && wrangler deploy",
     "deadcode": "knip --files --no-config-hints",
     "typecheck": "npm run deadcode && tsc -b --pretty false",

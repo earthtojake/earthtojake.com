@@ -38,6 +38,27 @@ export default function ProjectsPage() {
       <ul className="list-disc space-y-2 pl-5 text-lg">
         <li>
           <a
+            href="https://swing.earthtojake.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline"
+          >
+            swing city
+          </a>
+          , a browser game: swing between towers through a painted city at sunset{" "}
+          <ProjectIconLink
+            icon="github"
+            href="https://github.com/earthtojake/swing"
+            label="swing city on github"
+          />{" "}
+          <ProjectIconLink
+            icon="x"
+            href="https://x.com/earthtojake/status/2131870709098107222"
+            label="swing city on x"
+          />
+        </li>
+        <li>
+          <a
             href="https://texttocad.dev"
             target="_blank"
             rel="noopener noreferrer"

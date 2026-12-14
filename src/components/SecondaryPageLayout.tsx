@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { SignupForm } from "./SignupForm";
 
 type SecondaryPageLayoutProps = {
   title: string;
@@ -41,6 +42,12 @@ export function SecondaryPageLayout({
       </header>
 
       {content}
+
+      <footer className="mx-auto w-full max-w-[1440px] px-[var(--site-page-padding-inline)] pb-[clamp(2rem,5vw,4rem)]">
+        <div className="border-t border-slate-200 pt-8">
+          <SignupForm source="footer" variant="footer" />
+        </div>
+      </footer>
     </main>
   );
 }
