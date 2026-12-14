@@ -54,18 +54,18 @@ export default function ProjectsPage() {
             rel="noopener noreferrer"
             className="underline"
           >
-            swing city
+            swingverse
           </a>
           , a browser game: swing between towers through a painted city at sunset{" "}
           <ProjectIconLink
             icon="github"
-            href="https://github.com/earthtojake/swing"
-            label="swing city on github"
+            href="https://github.com/earthtojake/swingverse"
+            label="swingverse on github"
           />{" "}
           <ProjectIconLink
             icon="x"
             href="https://x.com/earthtojake/status/2131870709098107222"
-            label="swing city on x"
+            label="swingverse on x"
           />
         </li>
         <li>
