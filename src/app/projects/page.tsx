@@ -49,7 +49,7 @@ export default function ProjectsPage() {
         </li>
         <li>
           <a
-            href="https://swing.earthtojake.com/"
+            href="https://swingverse.app/"
             target="_blank"
             rel="noopener noreferrer"
             className="underline"
