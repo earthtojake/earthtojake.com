@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import arrowSingleDownDrawingPreset from "../components/drawings/arrow-down.json";
 import heroEarthToDrawingPreset from "../components/drawings/earth-to.json";
 import scrollForBuildsDrawingPreset from "../components/drawings/scroll-for-builds.json";
@@ -17,7 +17,11 @@ import {
 } from "../components/Whiteboard";
 import { ContentSlides } from "../components/ContentSlides";
 import { HeroSlide } from "../components/HeroSlide";
-import { SignupForm } from "../components/SignupForm";
+import {
+  OPEN_SIGNUP_EVENT,
+  SIGNUP_ANCHOR_ID,
+  SignupForm,
+} from "../components/SignupForm";
 import {
   getInitialSelectedMarkerId,
   WhiteboardMarkerTray,
@@ -423,6 +427,96 @@ type HomePageProps = {
   disableRevealAnimations?: boolean;
 };
 
+// Room left between the last slide's photos and the sign-up footer.
+const signupFooterGapPx = 32;
+// How long after the nav link is followed the footer stays the scroll target.
+const signupScrollTargetMs = 2500;
+
+// The sign-up footer follows the last slide, which is a full screen tall; on a
+// phone its photos end well above the slide's bottom. Pull the footer up over
+// that empty space, and report whether it is on screen (the marker tray hides
+// then: the footer is no whiteboard).
+//
+// The photos lay out only once their slide is on screen, so the pull changes
+// while someone scrolls there. When the footer is where they're headed (the nav
+// link) or they're already at the bottom, keep it in view as it moves.
+function useSignupFooter(footerRef: { current: HTMLElement | null }): boolean {
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const footer = footerRef.current;
+    if (!footer) {
+      return;
+    }
+
+    const sections = document.querySelectorAll<HTMLElement>("main section[id]");
+    const lastSection = sections[sections.length - 1];
+    let album: HTMLElement | null = null;
+    let scrollTargetUntil = 0;
+    const resizeObserver = new ResizeObserver(() => syncGap());
+
+    function syncGap() {
+      if (!footer) {
+        return;
+      }
+      const nextAlbum =
+        lastSection?.querySelector<HTMLElement>(".react-photo-album") ?? null;
+      if (nextAlbum !== album) {
+        album = nextAlbum;
+        if (album) {
+          resizeObserver.observe(album);
+        }
+      }
+
+      let marginTop = "";
+      if (lastSection && album) {
+        const slack =
+          lastSection.getBoundingClientRect().bottom -
+          album.getBoundingClientRect().bottom -
+          signupFooterGapPx;
+        marginTop = slack > 0 ? `-${Math.round(slack)}px` : "";
+      }
+      if (footer.style.marginTop === marginTop) {
+        return;
+      }
+
+      const root = document.documentElement;
+      const atBottom = window.scrollY + window.innerHeight >= root.scrollHeight - 4;
+      footer.style.marginTop = marginTop;
+      if (performance.now() < scrollTargetUntil) {
+        footer.scrollIntoView({ behavior: "smooth" });
+      } else if (atBottom) {
+        window.scrollTo({ top: root.scrollHeight });
+      }
+    }
+
+    const handleOpen = () => {
+      scrollTargetUntil = performance.now() + signupScrollTargetMs;
+    };
+
+    if (lastSection) {
+      resizeObserver.observe(lastSection);
+    }
+    window.addEventListener("resize", syncGap);
+    window.addEventListener(OPEN_SIGNUP_EVENT, handleOpen);
+    syncGap();
+
+    const intersectionObserver = new IntersectionObserver(([entry]) => {
+      setInView(Boolean(entry?.isIntersecting));
+    });
+    intersectionObserver.observe(footer);
+
+    return () => {
+      resizeObserver.disconnect();
+      intersectionObserver.disconnect();
+      window.removeEventListener("resize", syncGap);
+      window.removeEventListener(OPEN_SIGNUP_EVENT, handleOpen);
+    };
+  }, [footerRef]);
+
+  return inView;
+}
+
 export function HomePage({
   disableRevealAnimations = false,
 }: HomePageProps) {
@@ -547,12 +641,16 @@ export function HomePage({
     };
   }, [heroSkipRevealDelay]);
 
+  const signupFooterRef = useRef<HTMLElement | null>(null);
+  const signupFooterInView = useSignupFooter(signupFooterRef);
+
   return (
     <main className="relative w-full select-none">
       <div className="relative z-[1]">
         <WhiteboardMarkerTray
           selectedMarketId={selectedMarkerId}
           setSelectedMarketId={setSelectedMarkerId}
+          hidden={signupFooterInView}
         />
 
         <ViewportContainer stackOrder={0}>
@@ -600,6 +698,13 @@ export function HomePage({
               >
                 projects
               </Link>
+              <a
+                href={`#${SIGNUP_ANCHOR_ID}`}
+                onClick={() => window.dispatchEvent(new Event(OPEN_SIGNUP_EVENT))}
+                className="no-underline transition-colors hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-black focus-visible:outline-offset-2"
+              >
+                newsletter
+              </a>
             </nav>
           </div>
         </ViewportContainer>
@@ -610,7 +715,11 @@ export function HomePage({
           selectedToolId={selectedMarkerId}
         />
 
-        <footer className="relative z-[20] select-text border-t border-slate-300 bg-white px-[var(--site-page-padding-inline)] py-[clamp(3rem,8vw,5.5rem)]">
+        <footer
+          ref={signupFooterRef}
+          id={SIGNUP_ANCHOR_ID}
+          className="relative z-[20] scroll-mt-8 select-text border-t border-slate-300 bg-white px-[var(--site-page-padding-inline)] py-[clamp(3rem,8vw,5.5rem)]"
+        >
           <SignupForm source="home" variant="section" />
         </footer>
       </div>

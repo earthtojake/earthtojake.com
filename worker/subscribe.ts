@@ -8,7 +8,7 @@ const MAX_BODY_BYTES = 1024;
 const MAX_EMAIL_LENGTH = 254;
 const MAX_LOCAL_PART_LENGTH = 64;
 const SITE = "earthtojake.com";
-const SOURCES = new Set(["home", "footer"]);
+const SOURCES = new Set(["home", "footer", "nav"]);
 // A local part without spaces or special characters, then a domain of
 // dot-separated labels ending in a letters-only top-level domain.
 const EMAIL_PATTERN =

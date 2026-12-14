@@ -18,6 +18,8 @@ import {
 export type WhiteboardMarkerTrayProps = {
   selectedMarketId: string | null;
   setSelectedMarketId: Dispatch<SetStateAction<string | null>>;
+  // Fades the tray out, e.g. while the page's footer (no whiteboard) is on screen.
+  hidden?: boolean;
 };
 
 type WhiteboardTrayTool =
@@ -69,6 +71,7 @@ export function getInitialSelectedMarkerId(): string | null {
 export function WhiteboardMarkerTray({
   selectedMarketId,
   setSelectedMarketId,
+  hidden = false,
 }: WhiteboardMarkerTrayProps) {
   const [viewportWidth, setViewportWidth] = useState(() =>
     typeof window === "undefined" ? 1200 : window.innerWidth,
@@ -114,7 +117,7 @@ export function WhiteboardMarkerTray({
 
   const trayClassName = `${trayBaseClassName} ${
     isMobileViewport ? trayMobileClassName : trayDesktopClassName
-  }`;
+  } transition-opacity duration-200 ${hidden ? "pointer-events-none opacity-0" : ""}`;
   const traySlotClassName = `${traySlotBaseClassName} ${traySlotDesktopClassName}`;
   const trayButtonClassName = `${trayButtonBaseClassName} ${
     isMobileViewport ? trayButtonMobileClassName : trayButtonDesktopClassName
@@ -134,7 +137,13 @@ export function WhiteboardMarkerTray({
     );
 
   return (
-    <div className={trayClassName} role="toolbar" aria-label="whiteboard marker tray">
+    <div
+      className={trayClassName}
+      role="toolbar"
+      aria-label="whiteboard marker tray"
+      aria-hidden={hidden || undefined}
+      inert={hidden || undefined}
+    >
       {isMobileViewport ? null : (
         <span className={trayRailClassName} aria-hidden="true" />
       )}

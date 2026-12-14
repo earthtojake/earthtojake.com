@@ -1,15 +1,22 @@
 "use client";
 
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
 // Where the form sits, stored with each sign-up so the spots can be told apart.
+// "nav" is a sign-up on the home page after following the nav's link to it.
 // Must match the list in worker/subscribe.ts.
-type SignupSource = "home" | "footer";
+type SignupSource = "home" | "footer" | "nav";
 
 type SignupFormProps = {
-  source: SignupSource;
+  source: Exclude<SignupSource, "nav">;
   variant: "section" | "footer";
 };
+
+// The home page's sign-up block, the nav link's target.
+export const SIGNUP_ANCHOR_ID = "newsletter";
+// Sent by the nav link: the home page's form takes focus and counts what
+// follows as a sign-up from the nav.
+export const OPEN_SIGNUP_EVENT = "earthtojake:open-signup";
 
 type Status = "idle" | "sending" | "joined" | "error";
 
@@ -39,6 +46,8 @@ function rememberJoined() {
 
 export function SignupForm({ source, variant }: SignupFormProps) {
   const inputId = useId();
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [fromNav, setFromNav] = useState(false);
   const [email, setEmail] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const [status, setStatus] = useState<Status>("idle");
@@ -49,6 +58,23 @@ export function SignupForm({ source, variant }: SignupFormProps) {
       setStatus("joined");
     }
   }, []);
+
+  useEffect(() => {
+    if (variant !== "section") {
+      return;
+    }
+
+    // The page scrolls to the block on its own (smoothly, for in-page links);
+    // focus without a second jump.
+    const handleOpen = () => {
+      setFromNav(true);
+      inputRef.current?.focus({ preventScroll: true });
+    };
+    window.addEventListener(OPEN_SIGNUP_EVENT, handleOpen);
+    return () => {
+      window.removeEventListener(OPEN_SIGNUP_EVENT, handleOpen);
+    };
+  }, [variant]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -62,7 +88,11 @@ export function SignupForm({ source, variant }: SignupFormProps) {
       const response = await fetch("/api/subscribe", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email, source, hp: honeypot }),
+        body: JSON.stringify({
+          email,
+          source: fromNav ? "nav" : source,
+          hp: honeypot,
+        }),
       });
       const result = (await response.json().catch(() => null)) as {
         ok?: boolean;
@@ -114,6 +144,7 @@ export function SignupForm({ source, variant }: SignupFormProps) {
               email address
             </label>
             <input
+              ref={inputRef}
               id={inputId}
               type="email"
               name="email"
