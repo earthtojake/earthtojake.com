@@ -684,7 +684,7 @@ export function HomePage({
               >
                 projects
               </Link>
-              <SignupDialog className="cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-black underline decoration-[var(--color-red-500)] decoration-2 underline-offset-4 transition-colors hover:decoration-black focus-visible:outline-2 focus-visible:outline-black focus-visible:outline-offset-2" />
+              <SignupDialog className="cursor-pointer border-0 bg-transparent p-0 font-semibold text-black transition-colors hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-black focus-visible:outline-offset-2" />
             </nav>
           </div>
         </ViewportContainer>
