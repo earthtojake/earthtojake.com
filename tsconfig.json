@@ -27,6 +27,7 @@
   "include": [
     "next-env.d.ts",
     "src",
+    "worker",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],

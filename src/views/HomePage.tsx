@@ -17,6 +17,7 @@ import {
 } from "../components/Whiteboard";
 import { ContentSlides } from "../components/ContentSlides";
 import { HeroSlide } from "../components/HeroSlide";
+import { SignupForm } from "../components/SignupForm";
 import {
   getInitialSelectedMarkerId,
   WhiteboardMarkerTray,
@@ -608,6 +609,10 @@ export function HomePage({
           selectedMarkerColor={selectedMarkerColor}
           selectedToolId={selectedMarkerId}
         />
+
+        <footer className="relative z-[20] select-text border-t border-slate-300 bg-white px-[var(--site-page-padding-inline)] py-[clamp(3rem,8vw,5.5rem)]">
+          <SignupForm source="home" variant="section" />
+        </footer>
       </div>
     </main>
   );

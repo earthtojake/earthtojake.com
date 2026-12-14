@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "earthtojake-com",
-  "main": "worker/index.js",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "out",
@@ -17,6 +17,25 @@
   "routes": [
     { "pattern": "www.earthtojake.com", "custom_domain": true },
     { "pattern": "earthtojake.com", "custom_domain": true }
+  ],
+  // Email sign-up list, written by POST /api/subscribe (worker/subscribe.ts).
+  // Schema in migrations/. Previews share this binding, so test sign-ups made
+  // on a preview land in the real list.
+  "d1_databases": [
+    {
+      "binding": "SIGNUPS",
+      "database_name": "email-list",
+      "database_id": "4e9b6b06-7b87-4d6c-88d4-451aefb5a12d",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // About 10 sign-up attempts per minute per client.
+  "ratelimits": [
+    {
+      "name": "SUBSCRIBE_LIMITER",
+      "namespace_id": "7301",
+      "simple": { "limit": 10, "period": 60 }
+    }
   ],
   "observability": { "enabled": true },
   "previews": {}
