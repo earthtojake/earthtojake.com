@@ -42,7 +42,7 @@ function isInteractiveEventTarget(target: EventTarget | null): boolean {
     return true;
   }
 
-  return Boolean(target.closest(".pswp, [role='dialog']"));
+  return Boolean(target.closest(".pswp, [role='dialog'], dialog"));
 }
 
 function getSlideSections(): HTMLElement[] {
