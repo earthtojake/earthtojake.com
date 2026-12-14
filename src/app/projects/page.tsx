@@ -38,6 +38,17 @@ export default function ProjectsPage() {
       <ul className="list-disc space-y-2 pl-5 text-lg">
         <li>
           <a
+            href="https://renderboy.dev/?utm_source=earthtojake.com&utm_medium=referral&utm_campaign=projects"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline"
+          >
+            renderboy
+          </a>
+          , a gpu render farm for blender, built for coding agents
+        </li>
+        <li>
+          <a
             href="https://swing.earthtojake.com/"
             target="_blank"
             rel="noopener noreferrer"
