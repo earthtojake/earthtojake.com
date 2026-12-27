@@ -56,8 +56,7 @@ export default function ProjectsPage() {
           >
             jelly games
           </a>
-          , free party games in your pocket: charades, imposter, mafia and more, on one phone or a
-          phone each{" "}
+          , free party games in your pocket: charades, imposter, mafia and more{" "}
           <ProjectIconLink
             icon="x"
             href="https://x.com/earthtojake/status/2135595068673413612"
