@@ -49,6 +49,23 @@ export default function ProjectsPage() {
         </li>
         <li>
           <a
+            href="https://jellygames.tv"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline"
+          >
+            jelly games
+          </a>
+          , free party games in your pocket: charades, imposter, mafia and more, on one phone or a
+          phone each{" "}
+          <ProjectIconLink
+            icon="x"
+            href="https://x.com/earthtojake/status/2135595068673413612"
+            label="jelly games on x"
+          />
+        </li>
+        <li>
+          <a
             href="https://swingverse.app/"
             target="_blank"
             rel="noopener noreferrer"
